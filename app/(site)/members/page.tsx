@@ -42,6 +42,7 @@ export default async function MembersPage() {
     <div className="wrap inner">
       <div className="eyebrow">Members</div>
       <h1 className="pt">The people, not the letterheads.</h1>
+      <p className="lede">Meet the lawyers behind nocap, their stories and the places they call home.</p>
       <div className="mem-grid">
         {rows.map((member) => (
           <article className="mem" key={member.id}>
