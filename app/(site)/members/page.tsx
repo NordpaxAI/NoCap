@@ -18,6 +18,13 @@ function initials(name: string) {
   return name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
 }
 
+/** Published members always appear as members; officers also show their board title. */
+function membersPageRole(role: string | null, fromPublishedMember: boolean) {
+  if (!role) return null;
+  if (!fromPublishedMember || role === "Member" || role.startsWith("Member · ")) return role;
+  return `Member · ${role}`;
+}
+
 export default async function MembersPage() {
   // Example cards (public_members, if any) plus member cards approved by an admin.
   const rows = await publicRows<{
@@ -28,6 +35,7 @@ export default async function MembersPage() {
     city: string | null;
     jurisdiction: string | null;
     photo: string | null;
+    src: number;
   }>(`SELECT id::text, display_name, public_role, bio, city, jurisdiction, NULL::text AS photo, sort, 0 AS src
      FROM public_members
      UNION ALL
@@ -44,8 +52,10 @@ export default async function MembersPage() {
       <h1 className="pt">The people, not the letterheads.</h1>
       <p className="lede">Meet the lawyers behind nocap, their stories and the places they call home.</p>
       <div className="mem-grid">
-        {rows.map((member) => (
-          <article className="mem" key={member.id}>
+        {rows.map((member) => {
+          const role = membersPageRole(member.public_role, member.src === 1);
+          return (
+            <article className="mem" key={member.id}>
             <div
               className="mem-photo"
               style={{ background: GRADIENTS[member.display_name] || "linear-gradient(140deg,#B9C6E4,#E8E2E2 60%,#F0A88E)" }}
@@ -58,14 +68,15 @@ export default async function MembersPage() {
             </div>
             <div className="mem-body">
               <h3>{member.display_name}</h3>
-              {member.public_role ? <div className="mem-role">{member.public_role}</div> : null}
+              {role ? <div className="mem-role">{role}</div> : null}
               {member.bio ? <p>{member.bio}</p> : null}
               <div className="mem-meta">
                 {[member.city, member.jurisdiction].filter(Boolean).join(" – ") || "—"}
               </div>
             </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </div>
   );
