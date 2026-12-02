@@ -31,7 +31,7 @@ export default async function MembersPage() {
   }>(`SELECT id::text, display_name, public_role, bio, city, jurisdiction, NULL::text AS photo, sort, 0 AS src
      FROM public_members
      UNION ALL
-     SELECT m.profile_id::text, m.pub_name, NULL, m.pub_bio, m.pub_city, m.pub_country,
+     SELECT m.profile_id::text, m.pub_name, m.pub_role, m.pub_bio, m.pub_city, m.pub_country,
             CASE WHEN m.pub_photo_key IS NULL THEN NULL
                  ELSE '/api/member-photos/' || m.profile_id || '?v=' || md5(m.pub_photo_key) END,
             m.sort, 1
