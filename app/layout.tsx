@@ -9,9 +9,33 @@ const instrument = Instrument_Serif({ subsets: ["latin"], variable: "--font-inst
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "500"] });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", weight: ["400", "500"] });
 
+const siteTitle = "nocap — NextGen International Deal Lawyers";
+const siteDescription = "A private international circle for the next generation of deal lawyers.";
+const ogImage = {
+  url: "/brand/og.png",
+  width: 1200,
+  height: 630,
+  alt: siteTitle,
+};
+
 export const metadata: Metadata = {
-  title: { default: "nocap — NextGen International Deal Lawyers", template: "%s — nocap" },
-  description: "A private international circle for the next generation of deal lawyers.",
+  metadataBase: new URL("https://nocap-law.com"),
+  title: { default: siteTitle, template: "%s — nocap" },
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "nocap",
+    title: siteTitle,
+    description: siteDescription,
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: [ogImage],
+  },
 };
 
 export const viewport: Viewport = {
