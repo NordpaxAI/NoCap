@@ -1,7 +1,11 @@
 import { pool } from "./db";
-import type { EditorialComment, EditorialEntry, EditorialHistory } from "./editorial-shared";
+import { stripNordPaxNote, type EditorialComment, EditorialEntry, EditorialHistory } from "./editorial-shared";
 
 export * from "./editorial-shared";
+
+function withNotes(entry: EditorialEntry): EditorialEntry {
+  return { ...entry, notes: stripNordPaxNote(entry.notes) };
+}
 
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS"Z"'`;
 
@@ -19,13 +23,13 @@ export const ENTRY_SELECT = `
 
 export async function listEntries(): Promise<EditorialEntry[]> {
   const { rows } = await pool.query<EditorialEntry>(`${ENTRY_SELECT} ORDER BY e.entry_date, e.slot, e.created_at`);
-  return rows;
+  return rows.map(withNotes);
 }
 
 export async function getEntry(id: string): Promise<EditorialEntry | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { rows } = await pool.query<EditorialEntry>(`${ENTRY_SELECT} WHERE e.id = $1`, [id]);
-  return rows[0] ?? null;
+  return rows[0] ? withNotes(rows[0]) : null;
 }
 
 export async function activeMembers(): Promise<{ id: string; display_name: string }[]> {

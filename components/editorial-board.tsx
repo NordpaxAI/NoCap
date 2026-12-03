@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   SLOTS,
+  NORDPAX_LABEL,
   countWords,
   formatBadge,
+  isNordPaxSlot,
   type EditorialEntry,
 } from "@/lib/editorial-shared";
 import { EuroDate } from "@/components/euro-date";
@@ -240,27 +241,33 @@ function EntryCard({
 
       <div className="ed-row ed-authors">
         <span className="ed-lbl">By</span>
-        {f.authors.length === 0 ? <span className="muted">Open</span> : null}
-        {f.authors.map((a) => (
-          <span className="chip ed-chip" key={a.id}>
-            {a.name}
-            <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setAuthors(f.authors.filter((x) => x.id !== a.id))}>×</button>
-          </span>
-        ))}
-        {addable.length ? (
-          <select
-            className="ed-add-author"
-            aria-label="Add an author"
-            value=""
-            onChange={(ev) => {
-              const m = members.find((x) => x.id === ev.target.value);
-              if (m) setAuthors([...f.authors, { id: m.id, name: m.display_name }]);
-            }}
-          >
-            <option value="">+ author</option>
-            {addable.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
-          </select>
-        ) : null}
+        {isNordPaxSlot(f.slot) ? (
+          <span className="chip ed-chip ed-fixed">{NORDPAX_LABEL}</span>
+        ) : (
+          <>
+            {f.authors.length === 0 ? <span className="muted">Open</span> : null}
+            {f.authors.map((a) => (
+              <span className="chip ed-chip" key={a.id}>
+                {a.name}
+                <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setAuthors(f.authors.filter((x) => x.id !== a.id))}>×</button>
+              </span>
+            ))}
+            {addable.length ? (
+              <select
+                className="ed-add-author"
+                aria-label="Add an author"
+                value=""
+                onChange={(ev) => {
+                  const m = members.find((x) => x.id === ev.target.value);
+                  if (m) setAuthors([...f.authors, { id: m.id, name: m.display_name }]);
+                }}
+              >
+                <option value="">+ author</option>
+                {addable.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
+              </select>
+            ) : null}
+          </>
+        )}
       </div>
 
       <div className="ed-row ed-foot">
@@ -270,7 +277,6 @@ function EntryCard({
         <span className="muted ed-meta">
           {f.body ? `${countWords(f.body)} words` : null}
         </span>
-        <Link href={`/area/admin/editorial/${entry.id}`} className="act">Open full page</Link>
       </div>
     </article>
   );

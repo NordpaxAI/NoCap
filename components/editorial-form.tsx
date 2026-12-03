@@ -2,7 +2,7 @@ import { ActionForm } from "@/components/action-form";
 import { EuroDate } from "@/components/euro-date";
 import { SubmitButton } from "@/components/submit-button";
 import { createEntry, saveEntry } from "@/lib/editorial-actions";
-import { SLOTS, STATUSES, type EditorialEntry } from "@/lib/editorial";
+import { SLOTS, STATUSES, NORDPAX_LABEL, isNordPaxSlot, type EditorialEntry } from "@/lib/editorial";
 
 export function EditorialForm({
   members,
@@ -31,15 +31,21 @@ export function EditorialForm({
       </div>
       <fieldset className="plain">
         <label className="lbl">Author(s)</label>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "2px 16px" }}>
-          {members.map((m) => (
-            <label key={m.id} className="choice-line" style={{ margin: "0 0 4px" }}>
-              <input type="checkbox" name="author_ids" value={m.id} defaultChecked={chosen.has(m.id)} />
-              <span>{m.display_name}</span>
-            </label>
-          ))}
-        </div>
-        <p className="help">Leave empty while the author is open.</p>
+        {isNordPaxSlot(entry?.slot ?? "") ? (
+          <p className="help" style={{ margin: 0 }}><span className="chip ed-chip ed-fixed">{NORDPAX_LABEL}</span> Slot B is always written by NordPax.</p>
+        ) : (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "2px 16px" }}>
+              {members.map((m) => (
+                <label key={m.id} className="choice-line" style={{ margin: "0 0 4px" }}>
+                  <input type="checkbox" name="author_ids" value={m.id} defaultChecked={chosen.has(m.id)} />
+                  <span>{m.display_name}</span>
+                </label>
+              ))}
+            </div>
+            <p className="help">Leave empty while the author is open.</p>
+          </>
+        )}
       </fieldset>
       <div>
         <label className="lbl" htmlFor="topic">Topic / working title</label>

@@ -8,6 +8,7 @@ import {
   STATUS_LABEL,
   countWords,
   entryLabel,
+  stripNordPaxNote,
   type EditorialComment,
   type EditorialEntry,
   type EditorialHistory,
@@ -82,7 +83,8 @@ function clean(key: string, raw: unknown): { ok: true; value: string | null } | 
 
 async function fetchEntry(client: { query: typeof pool.query }, id: string): Promise<EditorialEntry> {
   const { rows } = await client.query(`${ENTRY_SELECT} WHERE e.id = $1`, [id]);
-  return rows[0] as EditorialEntry;
+  const entry = rows[0] as EditorialEntry;
+  return { ...entry, notes: stripNordPaxNote(entry.notes) };
 }
 
 export async function patchEntry(id: string, patch: EntryPatch): Promise<PatchResult> {

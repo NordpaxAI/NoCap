@@ -94,3 +94,16 @@ export function countWords(text: string | null): number {
   const t = (text ?? "").trim();
   return t ? t.split(/\s+/).length : 0;
 }
+
+export const NORDPAX_LABEL = "NordPax";
+
+export function isNordPaxSlot(slot: string): boolean {
+  return slot === "B";
+}
+
+/** Seeded Slot B notes used to start with this line; the author chip now carries it. */
+export function stripNordPaxNote(notes: string | null): string | null {
+  if (!notes) return notes;
+  const cleaned = notes.replace(/^Written by NordPax\.\s*/i, "").replace(/^\n+/, "").trimEnd();
+  return cleaned || null;
+}
