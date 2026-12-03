@@ -1,3 +1,4 @@
+import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { ProfileForm } from "@/components/profile-form";
 import { ActionForm } from "@/components/action-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -41,6 +42,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <h1 className="page-title">Your profile</h1>
+      <FoundingMemberBadge className="founding-badge" />
       {saved ? <p className="banner">Profile saved.</p> : null}
       {error ? <p className="error">{error}</p> : null}
       <div className="avatar-lg" style={{ marginBottom: 16 }}>

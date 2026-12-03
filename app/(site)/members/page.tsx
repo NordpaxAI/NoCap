@@ -1,3 +1,4 @@
+import { FoundingMemberBadge } from "@/components/founding-member-badge";
 import { publicRows } from "@/lib/public-data";
 
 export const revalidate = 300;
@@ -94,6 +95,7 @@ export default async function MembersPage() {
             </div>
             <div className="mem-body">
               <h3>{member.display_name}</h3>
+              <FoundingMemberBadge className="mem-founding" />
               {role ? <div className="mem-role">{role}</div> : null}
               {member.bio ? <p>{member.bio}</p> : null}
               <div className="mem-meta">

@@ -146,8 +146,16 @@ body { min-height: 100svh; }
 .pub .mem-initials { font-family: var(--display); font-size: 54px; font-weight: 600; color: rgba(19, 31, 48, 0.26); letter-spacing: -0.02em; line-height: 1; position: relative; }
 .pub .mem-body { padding: 22px 24px 26px; }
 .pub .mem-body h3 { font-family: var(--display); font-size: 19.5px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.pub .mem-role { font-family: var(--display); font-size: 14px; color: var(--coral); font-weight: 600; margin: 5px 0 12px; }
+.pub .mem-founding {
+  display: inline-block;
+  font-family: var(--display); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink); background: #e4eaf5;
+  padding: 4px 9px; border-radius: 100px; margin: 8px 0 0;
+}
+.pub .mem-role { font-family: var(--display); font-size: 14px; color: var(--coral); font-weight: 600; margin: 8px 0 12px; }
 .pub .mem-body p { font-size: 15px; color: var(--slate); line-height: 1.58; margin: 0; }
+.pub .mem-founding + p { margin-top: 12px; }
 .pub .mem-meta { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); font-family: var(--display); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--slate-lt); }
 .pub .pubs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 46px; }
 .pub .pub-card {
