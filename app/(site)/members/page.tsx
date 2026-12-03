@@ -1,4 +1,4 @@
-import { FoundingMemberBadge } from "@/components/founding-member-badge";
+import { foundingMemberRole } from "@/lib/founding-member-role";
 import { publicRows } from "@/lib/public-data";
 
 export const revalidate = 300;
@@ -19,11 +19,9 @@ function initials(name: string) {
   return name.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("");
 }
 
-/** Published members always appear as members; officers also show their board title. */
+/** Published members always appear as founding members; officers also show their board title. */
 function membersPageRole(role: string | null, fromPublishedMember: boolean) {
-  if (!role) return null;
-  if (!fromPublishedMember || role === "Member" || role.startsWith("Member · ")) return role;
-  return `Member · ${role}`;
+  return foundingMemberRole(role, fromPublishedMember);
 }
 
 /** Compare names without case, punctuation or diacritics. */
@@ -95,7 +93,6 @@ export default async function MembersPage() {
             </div>
             <div className="mem-body">
               <h3>{member.display_name}</h3>
-              <FoundingMemberBadge className="mem-founding" />
               {role ? <div className="mem-role">{role}</div> : null}
               {member.bio ? <p>{member.bio}</p> : null}
               <div className="mem-meta">
