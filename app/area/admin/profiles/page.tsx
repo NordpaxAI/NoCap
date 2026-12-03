@@ -29,7 +29,7 @@ function Card({ row }: { row: Row }) {
         <img
           src={`/api/member-photos/${row.profile_id}?submitted=1&v=${encodeURIComponent(row.sub_photo_key)}`}
           alt=""
-          style={{ width: 160, aspectRatio: "4/3", objectFit: "cover", filter: "grayscale(1)" }}
+          style={{ width: 160, aspectRatio: "1/1", objectFit: "cover", filter: "grayscale(1)" }}
         />
       ) : null}
       <div style={{ flex: "1 1 280px" }}>
