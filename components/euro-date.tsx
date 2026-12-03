@@ -15,6 +15,7 @@ export function euToIso(value: string): string | null {
   const day = Number(m[1]);
   const month = Number(m[2]);
   const year = Number(m[3]);
+  if (year < 2000 || year > 2100) return null;
   const dt = new Date(Date.UTC(year, month - 1, day));
   if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) return null;
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -88,6 +89,7 @@ export function EuroDate({
           if (timer.current) clearTimeout(timer.current);
           if (iso) timer.current = setTimeout(() => apply(iso), 700);
         }}
+        onFocus={(ev) => ev.currentTarget.select()}
         onBlur={() => {
           if (timer.current) clearTimeout(timer.current);
           const iso = euToIso(text);
