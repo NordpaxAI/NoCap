@@ -15,8 +15,8 @@ export default async function EditorialPlanPage() {
     <>
       <h1 className="page-title">Editorial plan</h1>
       <p className="help">
-        The LinkedIn calendar, December 2026 to November 2027. Only admins see this page. Change the date, slot, authors,
-        topic or status right on a card and it saves by itself. Open a card for the text, notes and comments.
+        The LinkedIn calendar, December 2026 to November 2027. Only admins see this page. Change the date, slot, authors
+        or topic right on a card and it saves by itself. Open the full page for the text, notes and comments.
         Every change is logged. Nothing is posted to LinkedIn from here.
       </p>
       <details style={{ margin: "0 0 18px" }}>

@@ -4,20 +4,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   SLOTS,
-  STATUSES,
   countWords,
   formatBadge,
-  formatShortDay,
-  formatStamp,
-  type EditorialComment,
   type EditorialEntry,
-  type EditorialHistory,
 } from "@/lib/editorial-shared";
+import { EuroDate } from "@/components/euro-date";
 import {
-  addInlineComment,
   createQuickEntry,
-  deleteQuickEntry,
-  loadEntryExtras,
   patchEntry,
   type EntryPatch,
 } from "@/lib/editorial-inline";
@@ -44,6 +37,18 @@ export function EditorialBoard({ initial, members }: { initial: EditorialEntry[]
   const [entries, setEntries] = useState(() => sortEntries(initial));
   const [message, setMessage] = useState<string | null>(null);
   const todayKey = new Date().toISOString().slice(0, 7);
+  const [filter, setFilterState] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const m = new URLSearchParams(window.location.search).get("month");
+    return m && MONTHS.includes(m) ? m : null;
+  });
+  const setFilter = (month: string | null) => {
+    setFilterState(month);
+    const url = new URL(window.location.href);
+    if (month) url.searchParams.set("month", month);
+    else url.searchParams.delete("month");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  };
 
   const replace = useCallback((entry: EditorialEntry) => {
     setEntries((list) => sortEntries(list.map((e) => (e.id === entry.id ? entry : e))));
@@ -71,16 +76,7 @@ export function EditorialBoard({ initial, members }: { initial: EditorialEntry[]
     requestAnimationFrame(() => document.getElementById(`entry-${res.entry.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
   }
 
-  async function remove(id: string) {
-    const res = await deleteQuickEntry(id);
-    if (!res.ok) return setMessage(res.error ?? "Could not delete.");
-    setEntries((list) => list.filter((e) => e.id !== id));
-  }
 
-  const counts = useMemo(() => {
-    const done = entries.filter((e) => e.status === "approved" || e.status === "published").length;
-    return { total: entries.length, done };
-  }, [entries]);
 
   return (
     <div className="ed">
@@ -88,25 +84,28 @@ export function EditorialBoard({ initial, members }: { initial: EditorialEntry[]
         {SLOTS.map((s) => (
           <span key={s.value} className={`ed-key ed-${s.value}`}><i /> {s.label}</span>
         ))}
-        <span className="ed-count">{counts.done} of {counts.total} approved or published</span>
       </div>
-      <nav className="ed-months" aria-label="Jump to month">
+      <nav className="ed-months" aria-label="Filter by month">
+        <button type="button" className={filter === null ? "on" : undefined} onClick={() => setFilter(null)}>
+          All
+          <small>{entries.length}</small>
+        </button>
         {MONTHS.map((m) => (
-          <a key={m} href={`#month-${m}`} className={m === todayKey ? "now" : undefined}>
+          <button key={m} type="button" className={filter === m ? "on" : undefined} onClick={() => setFilter(m)}>
             {monthShort(m)}
             <small>{(grouped.map.get(m) ?? []).length}</small>
-          </a>
+          </button>
         ))}
       </nav>
       {message ? <p className="error">{message}</p> : null}
-      {MONTHS.map((m) => (
+      {(filter ? [filter] : MONTHS).map((m) => (
         <section key={m} id={`month-${m}`} className="ed-month">
           <div className="ed-month-head">
             <h2>{monthTitle(m)}</h2>
             {m === todayKey ? <span className="ed-now">This month</span> : null}
           </div>
           {(grouped.map.get(m) ?? []).map((e) => (
-            <EntryCard key={e.id} entry={e} members={members} onSaved={replace} onDelete={remove} />
+            <EntryCard key={e.id} entry={e} members={members} onSaved={replace} />
           ))}
           {(grouped.map.get(m) ?? []).length === 0 ? <p className="muted">Nothing planned.</p> : null}
           <div className="ed-add">
@@ -119,7 +118,7 @@ export function EditorialBoard({ initial, members }: { initial: EditorialEntry[]
         <section className="ed-month" id="month-other">
           <div className="ed-month-head"><h2>Other dates</h2></div>
           {grouped.other.map((e) => (
-            <EntryCard key={e.id} entry={e} members={members} onSaved={replace} onDelete={remove} />
+            <EntryCard key={e.id} entry={e} members={members} onSaved={replace} />
           ))}
         </section>
       ) : null}
@@ -131,17 +130,14 @@ function EntryCard({
   entry,
   members,
   onSaved,
-  onDelete,
 }: {
   entry: EditorialEntry;
   members: Member[];
   onSaved: (entry: EditorialEntry) => void;
-  onDelete: (id: string) => Promise<void>;
 }) {
   const [f, setF] = useState(entry);
   const [state, setState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(entry);
@@ -195,12 +191,6 @@ function EntryCard({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [f.topic]);
-  const dateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const saveDate = (value: string) => {
-    if (/^20\d\d-\d\d-\d\d$/.test(value) && value !== latest.current.entry_date) save({ entry_date: value });
-    else if (!value) setF((cur) => ({ ...cur, entry_date: latest.current.entry_date }));
-  };
-
   const badge = formatBadge(f.format);
   const chosen = new Set(f.authors.map((a) => a.id));
   const addable = members.filter((m) => !chosen.has(m.id));
@@ -221,31 +211,19 @@ function EntryCard({
           {SLOTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         {badge ? <span className="ed-badge">{badge}</span> : null}
-        <input
-          className="ed-date"
-          type="date"
-          aria-label="Publication date"
-          value={f.entry_date}
-          onChange={(ev) => {
-            const value = ev.target.value;
-            set("entry_date", value);
-            if (dateTimer.current) clearTimeout(dateTimer.current);
-            // A picker can fire several changes while you type a year; wait for it to settle.
-            if (/^20\d\d-\d\d-\d\d$/.test(value)) dateTimer.current = setTimeout(() => saveDate(value), 1200);
-          }}
-          onBlur={(ev) => {
-            if (dateTimer.current) clearTimeout(dateTimer.current);
-            saveDate(ev.target.value);
-          }}
-        />
-        <select
-          className={`ed-status st-${f.status}`}
-          aria-label="Status"
-          value={f.status}
-          onChange={(ev) => commit({ status: ev.target.value }, { status: ev.target.value as EditorialEntry["status"] })}
-        >
-          {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        <span className="ed-pub">
+          <span className="ed-lbl">Publish</span>
+          <EuroDate
+            className="ed-date"
+            ariaLabel="Publication date (dd/mm/yyyy)"
+            value={f.entry_date}
+            required
+            onCommit={(iso) => {
+              set("entry_date", iso);
+              if (iso !== latest.current.entry_date) save({ entry_date: iso });
+            }}
+          />
+        </span>
       </div>
 
       <textarea
@@ -290,136 +268,10 @@ function EntryCard({
           {state === "saving" ? "Saving…" : state === "saved" ? "Saved ✓" : state === "error" ? error ?? "Not saved" : ""}
         </span>
         <span className="muted ed-meta">
-          {f.draft_due ? `Draft due ${formatShortDay(f.draft_due)}` : null}
-          {f.body ? `${f.draft_due ? " · " : ""}${countWords(f.body)} words` : null}
+          {f.body ? `${countWords(f.body)} words` : null}
         </span>
-        <button className="act ed-toggle" type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? "Hide details" : "Text, notes & comments"} {open ? "▴" : "▾"}
-        </button>
+        <Link href={`/area/admin/editorial/${entry.id}`} className="act">Open full page</Link>
       </div>
-
-      {open ? (
-        <Panel
-          f={f}
-          set={set}
-          blurSave={blurSave}
-          commit={commit}
-          onDelete={() => onDelete(entry.id)}
-          id={entry.id}
-        />
-      ) : null}
     </article>
-  );
-}
-
-function Panel({
-  f,
-  set,
-  blurSave,
-  commit,
-  onDelete,
-  id,
-}: {
-  f: EditorialEntry;
-  set: <K extends keyof EditorialEntry>(key: K, value: EditorialEntry[K]) => void;
-  blurSave: (key: "topic" | "format" | "angle" | "notes" | "body") => void;
-  commit: (patch: EntryPatch, local: Partial<EditorialEntry>) => void;
-  onDelete: () => Promise<void>;
-  id: string;
-}) {
-  const [comments, setComments] = useState<EditorialComment[] | null>(null);
-  const [history, setHistory] = useState<EditorialHistory[]>([]);
-  const [note, setNote] = useState("");
-  const [kind, setKind] = useState("comment");
-  const [noteError, setNoteError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    loadEntryExtras(id).then((res) => {
-      if (!live) return;
-      setComments(res.comments);
-      setHistory(res.history);
-    });
-    return () => { live = false; };
-  }, [id, f.updated_at]);
-
-  async function send() {
-    setNoteError(null);
-    const res = await addInlineComment(id, kind, note);
-    if (!res.ok) return setNoteError(res.error);
-    setComments(res.comments);
-    setNote("");
-  }
-
-  return (
-    <div className="ed-panel">
-      <div className="ed-grid">
-        <div>
-          <label className="lbl" htmlFor={`fmt-${id}`}>Format</label>
-          <input id={`fmt-${id}`} value={f.format ?? ""} onChange={(e) => set("format", e.target.value)} onBlur={() => blurSave("format")} placeholder="Member voice, Multi-voice, Member spotlight…" />
-        </div>
-        <div>
-          <label className="lbl" htmlFor={`due-${id}`}>Draft due</label>
-          <input id={`due-${id}`} type="date" value={f.draft_due ?? ""} onChange={(e) => commit({ draft_due: e.target.value || null }, { draft_due: e.target.value || null })} />
-        </div>
-      </div>
-      <div>
-        <label className="lbl" htmlFor={`angle-${id}`}>Angle</label>
-        <textarea id={`angle-${id}`} rows={2} value={f.angle ?? ""} onChange={(e) => set("angle", e.target.value)} onBlur={() => blurSave("angle")} />
-      </div>
-      <div>
-        <label className="lbl" htmlFor={`notes-${id}`}>Notes</label>
-        <textarea id={`notes-${id}`} rows={4} value={f.notes ?? ""} onChange={(e) => set("notes", e.target.value)} onBlur={() => blurSave("notes")} />
-      </div>
-      <div>
-        <label className="lbl" htmlFor={`body-${id}`}>Text (the article or post) · {countWords(f.body)} words</label>
-        <textarea id={`body-${id}`} className="ed-body" rows={16} value={f.body ?? ""} onChange={(e) => set("body", e.target.value)} onBlur={() => blurSave("body")} />
-        <p className="help">Saves when you tap outside the box.</p>
-      </div>
-
-      <h3 className="ed-h">Comments and proposals</h3>
-      {comments === null ? <p className="muted">Loading…</p> : null}
-      {comments?.length === 0 ? <p className="muted">Nothing yet.</p> : null}
-      {comments?.map((c) => (
-        <div className="comment" key={c.id}>
-          <p className="by">{c.author_name || "Admin"} · {c.kind === "proposal" ? "Proposal" : "Comment"} · {formatStamp(c.created_at)}</p>
-          <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{c.body}</p>
-        </div>
-      ))}
-      <div className="stack" style={{ marginTop: 10 }}>
-        <select aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="comment">Comment</option>
-          <option value="proposal">Proposal (suggested change)</option>
-        </select>
-        <textarea aria-label="Your note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write a comment or propose a change" />
-        {noteError ? <p className="error">{noteError}</p> : null}
-        <div><button className="btn" type="button" onClick={send} disabled={!note.trim()}>Add</button></div>
-      </div>
-
-      <h3 className="ed-h">Change history</h3>
-      {history.length === 0 ? <p className="muted">No changes recorded.</p> : null}
-      {history.map((h) => (
-        <div className="comment" key={h.id}>
-          <p className="by">{h.actor_name} {h.action} this entry · {formatStamp(h.created_at)}</p>
-          {h.changes.map((c, i) => (
-            <p key={i} className="help" style={{ margin: "0 0 2px" }}>{c.field}: {c.from ?? "–"} → {c.to ?? "–"}</p>
-          ))}
-        </div>
-      ))}
-
-      <div className="ed-row" style={{ marginTop: 16, justifyContent: "space-between" }}>
-        <Link href={`/area/admin/editorial/${id}`} className="act">Open full page</Link>
-        {confirming ? (
-          <span className="ed-row">
-            <span className="muted">Delete this entry?</span>
-            <button className="btn solid" type="button" style={{ marginTop: 0 }} onClick={() => onDelete()}>Delete</button>
-            <button className="btn" type="button" style={{ marginTop: 0 }} onClick={() => setConfirming(false)}>Cancel</button>
-          </span>
-        ) : (
-          <button className="act" type="button" onClick={() => setConfirming(true)}>Delete entry</button>
-        )}
-      </div>
-    </div>
   );
 }

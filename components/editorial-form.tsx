@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/action-form";
+import { EuroDate } from "@/components/euro-date";
 import { SubmitButton } from "@/components/submit-button";
 import { createEntry, saveEntry } from "@/lib/editorial-actions";
 import { SLOTS, STATUSES, type EditorialEntry } from "@/lib/editorial";
@@ -16,7 +17,7 @@ export function EditorialForm({
       {entry ? <input type="hidden" name="entry_id" value={entry.id} /> : null}
       <div>
         <label className="lbl" htmlFor="entry_date">Publication date</label>
-        <input id="entry_date" name="entry_date" type="date" defaultValue={entry?.entry_date} required />
+        <EuroDate id="entry_date" name="entry_date" value={entry?.entry_date ?? ""} required ariaLabel="Publication date (dd/mm/yyyy)" />
       </div>
       <div>
         <label className="lbl" htmlFor="slot">Slot</label>
@@ -56,7 +57,7 @@ export function EditorialForm({
       </div>
       <div>
         <label className="lbl" htmlFor="draft_due">Draft due</label>
-        <input id="draft_due" name="draft_due" type="date" defaultValue={entry?.draft_due ?? ""} />
+        <EuroDate id="draft_due" name="draft_due" value={entry?.draft_due ?? ""} ariaLabel="Draft due (dd/mm/yyyy)" />
       </div>
       <div>
         <label className="lbl" htmlFor="notes">Notes</label>
