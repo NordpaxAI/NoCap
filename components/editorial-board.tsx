@@ -139,6 +139,7 @@ function EntryCard({
   const [f, setF] = useState(entry);
   const [state, setState] = useState<SaveState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [showDraft, setShowDraft] = useState(true);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(entry);
@@ -181,7 +182,8 @@ function EntryCard({
   // Free text saves when you leave the field, and only if it changed.
   const blurSave = (key: "topic" | "format" | "angle" | "notes" | "body") => {
     const before = latest.current[key] ?? "";
-    const now = (f[key] ?? "").trim();
+    // Do not trim the body: stored drafts must stay byte-identical unless the reviewer edits them.
+    const now = key === "body" ? (f[key] ?? "") : (f[key] ?? "").trim();
     if (now !== before) save({ [key]: now });
   };
 
@@ -193,11 +195,13 @@ function EntryCard({
     el.style.height = `${el.scrollHeight}px`;
   }, [f.topic]);
   const badge = formatBadge(f.format);
-  const chosen = new Set(f.authors.map((a) => a.id));
-  const addable = members.filter((m) => !chosen.has(m.id));
+  const hasDraft = (f.body ?? "") !== "";
 
-  const setAuthors = (list: { id: string; name: string }[]) => {
-    commit({ author_ids: list.map((a) => a.id) }, { authors: list });
+  const setAuthor = (id: string) => {
+    const m = members.find((x) => x.id === id);
+    if (!m) return;
+    const next = [{ id: m.id, name: m.display_name }];
+    commit({ author_ids: [m.id] }, { authors: next });
   };
 
   return (
@@ -212,6 +216,7 @@ function EntryCard({
           {SLOTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         {badge ? <span className="ed-badge">{badge}</span> : null}
+        {hasDraft ? <span className="ed-ready">Draft ready for review</span> : null}
         <span className="ed-pub">
           <span className="ed-lbl">Publish</span>
           <EuroDate
@@ -243,32 +248,45 @@ function EntryCard({
         <span className="ed-lbl">By</span>
         {isNordPaxSlot(f.slot) ? (
           <span className="chip ed-chip ed-fixed">{NORDPAX_LABEL}</span>
-        ) : (
-          <>
-            {f.authors.length === 0 ? <span className="muted">Open</span> : null}
-            {f.authors.map((a) => (
-              <span className="chip ed-chip" key={a.id}>
-                {a.name}
-                <button type="button" aria-label={`Remove ${a.name}`} onClick={() => setAuthors(f.authors.filter((x) => x.id !== a.id))}>×</button>
-              </span>
+        ) : f.slot === "A" ? (
+          <select
+            className="ed-author-one"
+            aria-label="Author"
+            value={f.authors[0]?.id ?? ""}
+            onChange={(ev) => setAuthor(ev.target.value)}
+          >
+            {f.authors[0] ? null : <option value="">Choose a member</option>}
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>{m.display_name}</option>
             ))}
-            {addable.length ? (
-              <select
-                className="ed-add-author"
-                aria-label="Add an author"
-                value=""
-                onChange={(ev) => {
-                  const m = members.find((x) => x.id === ev.target.value);
-                  if (m) setAuthors([...f.authors, { id: m.id, name: m.display_name }]);
-                }}
-              >
-                <option value="">+ author</option>
-                {addable.map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}
-              </select>
-            ) : null}
-          </>
+          </select>
+        ) : (
+          f.authors.length ? f.authors.map((a) => (
+            <span className="chip ed-chip ed-fixed" key={a.id}>{a.name}</span>
+          )) : <span className="muted">Open</span>
         )}
       </div>
+
+      {hasDraft ? (
+        <div className="ed-draft">
+          <div className="ed-row ed-draft-bar">
+            <span className="ed-ready">Draft ready for review</span>
+            <button className="act" type="button" aria-expanded={showDraft} onClick={() => setShowDraft((v) => !v)}>
+              {showDraft ? "Hide draft" : "Show draft"}
+            </button>
+          </div>
+          {showDraft ? (
+            <textarea
+              className="ed-draft-text"
+              aria-label="Draft text"
+              rows={14}
+              value={f.body ?? ""}
+              onChange={(ev) => set("body", ev.target.value)}
+              onBlur={() => blurSave("body")}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="ed-row ed-foot">
         <span className={`ed-saved ${state}`} role="status" aria-live="polite">
