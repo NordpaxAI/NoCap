@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://nocap-law.com"),
   title: { default: siteTitle, template: "%s — nocap" },
   description: siteDescription,
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", type: "image/x-icon", sizes: "32x32" },
+      { url: "/icon.png?v=2", type: "image/png", sizes: "512x512" },
+    ],
+    apple: { url: "/apple-icon.png?v=2", type: "image/png", sizes: "180x180" },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
