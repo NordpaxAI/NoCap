@@ -12,7 +12,7 @@ const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader
 const siteTitle = "nocap — NextGen International Deal Lawyers";
 const siteDescription = "A private international circle for the next generation of deal lawyers.";
 const ogImage = {
-  url: "/brand/og.png",
+  url: "/brand/og.png?v=2",
   width: 1200,
   height: 630,
   alt: siteTitle,
