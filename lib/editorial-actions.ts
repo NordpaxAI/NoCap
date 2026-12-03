@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "./auth";
 import { pool, withTx } from "./db";
-import { STATUS_LABEL, SLOT_LABEL, entryLabel, type HistoryChange } from "./editorial";
+import { STATUS_LABEL, SLOT_LABEL, entryLabel, type HistoryChange } from "./editorial-shared";
 
 const BASE = "/area/admin/editorial";
 

@@ -1,6 +1,11 @@
 import { pool } from "./db";
 import { notifyMany } from "./notify";
 
+// The Articles section (Slot A assignments) is hidden from the private-area
+// nav while the Editorial plan replaces it. The code, tables and data stay.
+// Set to true to show the nav links again and stop redirecting the admin pages.
+export const ARTICLES_SECTION_ENABLED = false;
+
 export const WORDS_MIN = 400;
 export const WORDS_MAX = 600;
 

@@ -4,6 +4,7 @@ import { AreaNav } from "@/components/area-nav";
 import { SubmitButton } from "@/components/submit-button";
 import { logout } from "@/lib/actions";
 import { initials, type Member } from "@/lib/auth";
+import { ARTICLES_SECTION_ENABLED } from "@/lib/articles";
 import { NotificationBell, type BellItem } from "./notification-bell";
 
 const LINKS = [
@@ -31,10 +32,10 @@ export function MembersShell({
   const counted = LINKS.map((link) =>
     link.href === "/area/votes" && pendingVotes > 0 ? { ...link, label: `Votes (${pendingVotes})` } : link,
   );
-  const base = hasArticle ? [...counted, { href: "/area/article", label: "Your article" }] : counted;
+  const base = hasArticle && ARTICLES_SECTION_ENABLED ? [...counted, { href: "/area/article", label: "Your article" }] : counted;
   const links =
     user.role === "admin"
-      ? [...base, { href: "/area/admin", label: "Admin" }, { href: "/area/admin/articles", label: "Articles" }, { href: "/area/admin/editorial", label: "Editorial plan" }, { href: "/area/admin/profiles", label: "Profiles" }, { href: "/area/admin/messages", label: "Messages" }, { href: "/area/admin/outbox", label: "Outbox" }]
+      ? [...base, { href: "/area/admin", label: "Admin" }, ...(ARTICLES_SECTION_ENABLED ? [{ href: "/area/admin/articles", label: "Articles" }] : []), { href: "/area/admin/editorial", label: "Editorial plan" }, { href: "/area/admin/profiles", label: "Profiles" }, { href: "/area/admin/messages", label: "Messages" }, { href: "/area/admin/outbox", label: "Outbox" }]
       : base;
   return (
     <div className="mem">
