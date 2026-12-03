@@ -25,18 +25,43 @@ function membersPageRole(role: string | null, fromPublishedMember: boolean) {
   return `Member · ${role}`;
 }
 
+/** Compare names without case, punctuation or diacritics. */
+function normalizeName(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Officers lead the grid: Paolo, then Joseph, then Carlos. Everyone else stays A–Z. */
+const OFFICER_ORDER: Record<string, number> = {
+  "paolo piccirilli": 0,
+  "joseph p moser": 1,
+  "carlos porto": 2,
+};
+
+function membersPageOrder(a: { display_name: string }, b: { display_name: string }) {
+  const aRank = OFFICER_ORDER[normalizeName(a.display_name)] ?? 100;
+  const bRank = OFFICER_ORDER[normalizeName(b.display_name)] ?? 100;
+  if (aRank !== bRank) return aRank - bRank;
+  return a.display_name.localeCompare(b.display_name, "en", { sensitivity: "base" });
+}
+
 export default async function MembersPage() {
   // Example cards (public_members, if any) plus member cards approved by an admin.
-  const rows = await publicRows<{
-    id: string;
-    display_name: string;
-    public_role: string | null;
-    bio: string | null;
-    city: string | null;
-    jurisdiction: string | null;
-    photo: string | null;
-    src: number;
-  }>(`SELECT id::text, display_name, public_role, bio, city, jurisdiction, NULL::text AS photo, sort, 0 AS src
+  const rows = (
+    await publicRows<{
+      id: string;
+      display_name: string;
+      public_role: string | null;
+      bio: string | null;
+      city: string | null;
+      jurisdiction: string | null;
+      photo: string | null;
+      src: number;
+    }>(`SELECT id::text, display_name, public_role, bio, city, jurisdiction, NULL::text AS photo, sort, 0 AS src
      FROM public_members
      UNION ALL
      SELECT m.profile_id::text, m.pub_name, m.pub_role, m.pub_bio, m.pub_city, m.pub_country,
@@ -45,7 +70,8 @@ export default async function MembersPage() {
             m.sort, 1
      FROM member_public_profiles m JOIN profiles p ON p.id = m.profile_id
      WHERE m.published AND m.pub_name IS NOT NULL AND p.status = 'active'
-     ORDER BY src DESC, sort, display_name`);
+     ORDER BY src DESC, sort, display_name`)
+  ).slice().sort(membersPageOrder);
   return (
     <div className="wrap inner">
       <div className="eyebrow">Members</div>
