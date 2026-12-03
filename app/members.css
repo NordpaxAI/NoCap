@@ -248,7 +248,7 @@
 .mem .ed-date { width: auto; flex: none; padding: 4px 8px; border: 1px solid var(--rule-2); border-radius: var(--radius); background: #fff; font-variant-numeric: tabular-nums; }
 .mem .ed-topic {
   width: 100%; border: 1px solid transparent; border-radius: var(--radius); background: transparent;
-  font: 500 19px/1.3 var(--font-newsreader), Georgia, serif; padding: 6px 8px; margin: 0 0 6px -8px; width: calc(100% + 16px);
+  font: 500 19px/1.3 var(--font-newsreader), Georgia, serif; padding: 6px 8px; margin: 0 0 6px -8px; width: calc(100% + 16px); resize: none; overflow: hidden; min-height: 0; display: block;
 }
 .mem .ed-topic:hover { border-color: var(--rule); }
 .mem .ed-topic:focus { border-color: var(--rule-2); background: #fff; outline: none; }
@@ -257,10 +257,10 @@
 .mem .ed-chip button { background: none; border: 0; padding: 0 0 0 6px; font-size: 15px; line-height: 1; color: var(--ink-3); cursor: pointer; }
 .mem .ed-add-author { width: auto; flex: none; padding: 3px 8px; font-size: 13px; border: 1px dashed var(--rule-2); border-radius: 99px; background: transparent; color: var(--ink-2); }
 .mem .ed-foot { justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 4px; }
-.mem .ed-saved { font-size: 12px; min-width: 70px; color: var(--ink-3); }
+.mem .ed-saved { font-size: 12px; min-width: 56px; color: var(--ink-3); }
 .mem .ed-saved.saved { color: var(--live); }
 .mem .ed-saved.error { color: #6d3b32; }
-.mem .ed-meta { flex: 1; font-size: 12px; }
+.mem .ed-meta { flex: 1; font-size: 12px; white-space: nowrap; }
 .mem .ed-toggle { font-size: 13px; }
 .mem .ed-panel { border-top: 1px dashed var(--rule-2); margin-top: 10px; padding-top: 12px; display: flex; flex-direction: column; gap: 12px; }
 .mem .ed-grid { display: grid; grid-template-columns: 1fr 160px; gap: 12px; }

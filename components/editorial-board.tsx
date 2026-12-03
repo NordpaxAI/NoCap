@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   SLOTS,
   STATUSES,
@@ -188,6 +188,13 @@ function EntryCard({
     if (now !== before) save({ [key]: now });
   };
 
+  const topicRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = topicRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [f.topic]);
   const dateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveDate = (value: string) => {
     if (/^20\d\d-\d\d-\d\d$/.test(value) && value !== latest.current.entry_date) save({ entry_date: value });
@@ -241,14 +248,16 @@ function EntryCard({
         </select>
       </div>
 
-      <input
+      <textarea
+        ref={topicRef}
         className="ed-topic"
+        rows={1}
         aria-label="Topic or working title"
         placeholder="Topic / working title"
         value={f.topic ?? ""}
-        onChange={(ev) => set("topic", ev.target.value)}
+        onChange={(ev) => set("topic", ev.target.value.replace(/\n/g, " "))}
         onBlur={() => blurSave("topic")}
-        onKeyDown={(ev) => { if (ev.key === "Enter") (ev.target as HTMLInputElement).blur(); }}
+        onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); (ev.target as HTMLTextAreaElement).blur(); } }}
       />
 
       <div className="ed-row ed-authors">
