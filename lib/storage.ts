@@ -120,6 +120,14 @@ export async function storageGet(key: string): Promise<Buffer> {
   }
 }
 
+export async function storageGetIfExists(key: string): Promise<Buffer | null> {
+  try {
+    return await storageGetStored(key);
+  } catch {
+    return null;
+  }
+}
+
 export async function storageDelete(key: string): Promise<void> {
   const safe = assertKey(key);
   try {

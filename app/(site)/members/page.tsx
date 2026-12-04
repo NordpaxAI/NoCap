@@ -65,7 +65,7 @@ export default async function MembersPage() {
      UNION ALL
      SELECT m.profile_id::text, m.pub_name, m.pub_role, m.pub_bio, m.pub_city, m.pub_country,
             CASE WHEN m.pub_photo_key IS NULL THEN NULL
-                 ELSE '/api/member-photos/' || m.profile_id || '?v=' || md5(m.pub_photo_key) END,
+                 ELSE '/api/member-photos/' || m.profile_id || '?v=' || md5(m.pub_photo_key) || '&s=card' END,
             m.sort, 1
      FROM member_public_profiles m JOIN profiles p ON p.id = m.profile_id
      WHERE m.published AND m.pub_name IS NOT NULL AND p.status = 'active'
@@ -77,7 +77,7 @@ export default async function MembersPage() {
       <h1 className="pt">The people, not the letterheads.</h1>
       <p className="lede">Meet the lawyers behind nocap, their stories and the places they call home.</p>
       <div className="mem-grid">
-        {rows.map((member) => {
+        {rows.map((member, index) => {
           const role = membersPageRole(member.public_role, member.src === 1);
           return (
             <article className="mem" key={member.id}>
@@ -86,7 +86,16 @@ export default async function MembersPage() {
               style={{ background: GRADIENTS[member.display_name] || "linear-gradient(140deg,#B9C6E4,#E8E2E2 60%,#F0A88E)" }}
             >
               {member.photo ? (
-                <img src={member.photo} alt={member.display_name} style={{ filter: "grayscale(1)" }} />
+                <img
+                  src={member.photo}
+                  alt={member.display_name}
+                  width={800}
+                  height={800}
+                  loading={index < 3 ? "eager" : "lazy"}
+                  fetchPriority={index < 3 ? "high" : "auto"}
+                  decoding="async"
+                  style={{ filter: "grayscale(1)" }}
+                />
               ) : (
                 <span className="mem-initials">{initials(member.display_name)}</span>
               )}
