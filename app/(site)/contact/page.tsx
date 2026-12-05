@@ -18,6 +18,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <p className="mb-ask">Send us a message and we will reply by email.</p>
             {error ? <p className="note">{error}</p> : null}
             <ActionForm action={sendContactMessage}>
+              <input type="hidden" name="form_loaded" value={String(Date.now())} />
               <div className="fld">
                 <label htmlFor="name">Name</label>
                 <input id="name" name="name" type="text" autoComplete="name" maxLength={120} required />

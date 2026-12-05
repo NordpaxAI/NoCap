@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { AssignmentForm } from "@/components/assignment-form";
 import { STATUS_LABEL, allAssignments, formatDay } from "@/lib/articles";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { ARTICLES_SECTION_ENABLED } from "@/lib/articles";
 import { pool } from "@/lib/db";
 
 export const metadata = { title: "Articles" };
 
 export default async function AdminArticlesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireAdmin();
+  if (!ARTICLES_SECTION_ENABLED) redirect("/area/admin/editorial");
   const { error } = await searchParams;
   const assignments = await allAssignments();
   const { rows: members } = await pool.query<{ id: string; display_name: string }>(

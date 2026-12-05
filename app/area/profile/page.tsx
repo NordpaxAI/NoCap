@@ -1,3 +1,4 @@
+import { foundingMemberRole } from "@/lib/founding-member-role";
 import { ProfileForm } from "@/components/profile-form";
 import { ActionForm } from "@/components/action-form";
 import { SubmitButton } from "@/components/submit-button";
@@ -38,9 +39,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
     [user.id],
   );
   const emailOn = rows[0]?.email_notifications ?? true;
+  const role = foundingMemberRole(user.public_role, true);
   return (
     <>
       <h1 className="page-title">Your profile</h1>
+      {role ? <p className="profile-role">{role}</p> : null}
       {saved ? <p className="banner">Profile saved.</p> : null}
       {error ? <p className="error">{error}</p> : null}
       <div className="avatar-lg" style={{ marginBottom: 16 }}>

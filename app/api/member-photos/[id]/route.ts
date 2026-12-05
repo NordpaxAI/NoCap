@@ -1,8 +1,13 @@
 import { getCurrentUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
+import { loadCardPhoto, PUBLIC_PHOTO_CACHE_HEADERS } from "@/lib/member-photo-card";
 import { storageGet } from "@/lib/storage";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function originalMime(key: string): string {
+  return key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg";
+}
 
 // Public: the photo of a published Members-page card only.
 // ?submitted=1 (admins only): the photo of a card waiting for review.
@@ -25,12 +30,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     key = rows[0]?.k;
   }
   if (!key) return new Response("Not found", { status: 404 });
-  const body = await storageGet(key);
-  const mime = key.endsWith(".png") ? "image/png" : key.endsWith(".webp") ? "image/webp" : "image/jpeg";
-  return new Response(new Uint8Array(body), {
+  if (submitted) {
+    const body = await storageGet(key);
+    return new Response(new Uint8Array(body), {
+      headers: {
+        "Content-Type": originalMime(key),
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
+  const photo = await loadCardPhoto(key);
+  return new Response(new Uint8Array(photo.body), {
     headers: {
-      "Content-Type": mime,
-      "Cache-Control": submitted ? "private, no-store" : "public, max-age=300",
+      "Content-Type": photo.mime,
+      ...PUBLIC_PHOTO_CACHE_HEADERS,
     },
   });
 }

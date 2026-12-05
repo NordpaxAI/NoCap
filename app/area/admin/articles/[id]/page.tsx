@@ -5,7 +5,9 @@ import { AssignmentForm } from "@/components/assignment-form";
 import { SubmitButton } from "@/components/submit-button";
 import { reviewArticle } from "@/lib/article-actions";
 import { STATUS_LABEL, WORDS_MAX, WORDS_MIN, commentsFor, formatDay, getAssignment } from "@/lib/articles";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { ARTICLES_SECTION_ENABLED } from "@/lib/articles";
 import { pool } from "@/lib/db";
 import { formatWhen } from "@/lib/time";
 
@@ -19,6 +21,7 @@ export default async function AdminArticlePage({
   searchParams: Promise<{ error?: string; saved?: string; created?: string; reviewed?: string }>;
 }) {
   await requireAdmin();
+  if (!ARTICLES_SECTION_ENABLED) redirect("/area/admin/editorial");
   const { id } = await params;
   const { error, saved, created, reviewed } = await searchParams;
   const a = await getAssignment(id);

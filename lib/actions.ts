@@ -21,6 +21,7 @@ import {
 import { appLink, sendEmail } from "./email";
 import { notifyMany } from "./notify";
 import { env } from "./env";
+import { storeCardVariant } from "./member-photo-card";
 import { readUpload, safeFilename, storageDelete, storagePut } from "./storage";
 import { newUploadToken, storeVoteDocumentBytes } from "./vote-document-store";
 import { VOTE_DOCUMENT_MAX_BYTES } from "./vote-documents";
@@ -147,6 +148,7 @@ export async function updateProfile(formData: FormData) {
       const ext = photo.mime === "image/png" ? "png" : photo.mime === "image/webp" ? "webp" : "jpg";
       photoKey = `photos/${user.id}-${randomUUID()}.${ext}`;
       await storagePut(photoKey, photo.buffer, photo.mime);
+      await storeCardVariant(photoKey, photo.buffer);
     }
     await pool.query(
       `UPDATE profiles SET

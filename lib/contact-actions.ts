@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "./auth";
+import { isContactSpam } from "./contact-spam";
 import { pool } from "./db";
 import { appLink, sendEmail } from "./email";
 import { clientHash } from "./registration";
@@ -21,12 +22,17 @@ function fail(error: string): never {
 }
 
 export async function sendContactMessage(formData: FormData) {
-  // Honeypot: bots fill every field. Pretend success, store nothing.
-  if (text(formData, "website")) redirect("/contact?sent=1");
   const name = text(formData, "name");
   const email = text(formData, "email").toLowerCase();
   const subject = text(formData, "subject");
   const message = text(formData, "message");
+  // Honeypot, too-fast submits, and typical spam templates: pretend success, store nothing.
+  if (
+    text(formData, "website") ||
+    isContactSpam({ name, email, subject, message, formLoaded: text(formData, "form_loaded") })
+  ) {
+    redirect("/contact?sent=1");
+  }
   if (!name || !email || !message) fail("Please add your name, email and message.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("Please enter a valid email address.");
   if (name.length > LIMITS.name || email.length > LIMITS.email || subject.length > LIMITS.subject || message.length > LIMITS.message) {
